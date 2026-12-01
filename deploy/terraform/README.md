@@ -4,7 +4,7 @@ One Terraform root manages the existing Neon `tbt-db` database, a Go API on Clou
 Vercel project. The initial frontend release was uploaded from tracked source
 files because the Vercel GitHub installation cannot yet access this repository. No custom modules, VPC,
 load balancer, CI pipeline, or custom DNS. The Google Cloud project and billing
-account must already exist. This deployment uses `personal-projects-511904`,
+account must already exist. This deployment uses `<YOUR_GCP_PROJECT_ID>`,
 which can also hold separate services for other personal apps. Existing Neon data is preserved; local data is not copied.
 
 ## 1. Accounts and authentication
@@ -32,7 +32,7 @@ initial setup. No AWS resources or identities are created here.
 In Vercel, install/authorize the GitHub integration for
 `mushaidul-islam/feedback-evals` under the team/account you will use. Obtain its
 team ID and create a Vercel token. Create a Neon API key under a Free account. The existing `tbt-db` project
-(`fancy-smoke-31745326`) has been imported as `neon_project.app`; do not import
+(`tbt-db`, project ID `<YOUR_NEON_PROJECT_ID>`) has been imported as `neon_project.app`; do not import
 it again or create a duplicate. Its six-hour history retention is preserved.
 Neon uses the community `kislerdm/neon` provider linked by Neon's API docs;
 Google and Vercel use their published providers. Exact versions and checksums
@@ -68,8 +68,7 @@ export TF_VAR_baseten_api_key
 ```
 
 The Google/Baseten values can be reused from your local app configuration.
-OAuth now uses the client in `personal-projects-511904` (client ID begins
-`716227625668-`), not the original friend-owned client.
+OAuth uses the client in `<YOUR_GCP_PROJECT_ID>` (configured in Google Cloud Console), not the original friend-owned client.
 Do not put provider tokens in Terraform files or paste secrets into chat.
 If you already created a Neon or Vercel project, import it into these resource
 addresses before applying instead of creating another project. Import formats
@@ -165,7 +164,7 @@ personal/non-commercial restrictions.
 ## State and verification
 
 State is stored at
-`s3://tf-state-relearnify/feedback-evals/production.tfstate` in `ap-south-1`.
+`s3://<YOUR_TF_STATE_BUCKET>/feedback-evals/production.tfstate` in `ap-south-1`.
 The existing shared bucket has versioning, AES-256 encryption, and all S3
 public-access blocks enabled. This configuration does not own or change the
 bucket. S3 locking uses `production.tfstate.tflock`; no DynamoDB table is needed.
@@ -176,14 +175,13 @@ state access can read them. Provider tokens come from your local environment.
 Git ignores state, plans, `.terraform/`, and variable-value files. Commit the
 provider lock file and the example variable file.
 
-The infrastructure has been applied in `personal-projects-511904`; a full plan
-reports no changes. The API is at
-`https://feedback-evals-aryan-api-byoccfdpaa-as.a.run.app` and the frontend at
+The infrastructure has been applied in `<YOUR_GCP_PROJECT_ID>`; a full plan
+reports no changes. The API is deployed to Cloud Run (`https://<YOUR_CLOUD_RUN_SERVICE_URL>`) and the frontend at
 `https://feedback-tbt.vercel.app`. Database readiness, unauthenticated
 route protection, campaign creation, and real feedback processing were checked.
 All 12 live collection/sharing browser checks passed at desktop and mobile sizes,
 including QR decoding and image downloads. Temporary test records were removed.
-Google sign-in uses the client owned by `personal-projects-511904`. The
+Google sign-in uses the client owned by `<YOUR_GCP_PROJECT_ID>`. The
 production callback was accepted and the normal Google sign-in screen was
 verified after deployment. Completing an actual account sign-in remains a
 manual check; while the OAuth app is in testing, add each tester under Audience.
