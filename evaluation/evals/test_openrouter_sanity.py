@@ -135,14 +135,22 @@ def main() -> int:
     results: dict[str, dict[str, Any]] = {}
 
     with output.open("w", encoding="utf-8") as log:
-        schema_ok = RESPONSE_SCHEMA["properties"]["rewrite"].get("minLength") == 1
+        rewrite_schema = RESPONSE_SCHEMA["properties"]["rewrite"]
+        schema_ok = (
+            rewrite_schema.get("type") == ["string", "null"]
+            and "minLength" not in rewrite_schema
+        )
         log_record(log, {
-            "test": "empty_rewrite_schema",
+            "test": "nullable_rewrite_schema",
             "passed": schema_ok,
-            "detail": 'rewrite has minLength: 1; "" is not allowed',
+            "detail": (
+                'rewrite uses type ["string", "null"] without minLength for strict '
+                "provider compatibility; validate_decision enforces non-empty "
+                "category-2 rewrites and null otherwise"
+            ),
         })
         if not schema_ok:
-            failures.append("empty_rewrite_schema")
+            failures.append("nullable_rewrite_schema")
 
         for case in CASES:
             try:

@@ -88,7 +88,7 @@ RESPONSE_SCHEMA: dict[str, Any] = {
             "enum": [1, 2, 3, 4],
         },
         "rewrite": {
-            "type": ["string"],
+            "type": ["string", "null"],
         },
     },
     "required": ["category", "rewrite"],
@@ -232,12 +232,13 @@ def validate_decision(decision: Any) -> dict[str, Any]:
     category, rewrite = decision["category"], decision["rewrite"]
     if type(category) is not int or category not in {1, 2, 3, 4}:
         raise ValueError("category must be an integer from 1 through 4")
-    if category == 2 and not rewrite:
-        raise ValueError("category 2 requires a non-empty rewrite")
-    if category == 2 and not isinstance(rewrite, str):
-        raise ValueError("category 2 rewrite must be a string")
-    if category != 2 and len(rewrite) > 0:
-        raise ValueError("only category 2 may contain a rewrite")
+    if category == 2:
+        if not isinstance(rewrite, str):
+            raise ValueError("category 2 rewrite must be a string")
+        if not rewrite.strip():
+            raise ValueError("category 2 requires a non-empty rewrite")
+    elif rewrite is not None:
+        raise ValueError("only category 2 may contain a rewrite; expected null")
     return decision
 
 
