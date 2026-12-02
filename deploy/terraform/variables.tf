@@ -6,7 +6,6 @@ variable "gcp_project_id" {
 variable "name" {
   description = "Backend resource name. Keep unchanged after the first deployment."
   type        = string
-  default     = "feedback-evals-aryan"
 
   validation {
     condition     = can(regex("^[a-z][a-z0-9-]{4,24}[a-z0-9]$", var.name))

@@ -1,10 +1,12 @@
-gcp_project_id = "your-google-cloud-project-id"
-vercel_team_id = "team_your-vercel-team-id"
+gcp_project_id   = "your-google-cloud-project-id"
+vercel_team_id   = "team_your-vercel-team-id"
 google_client_id = "your-existing-client-id.apps.googleusercontent.com"
+# Backend resource prefix (6-26 lowercase letters, digits, or hyphens).
+# Set before creating resources; keep unchanged afterward to avoid replacing backend resources.
+name             = "your-backend-name"
 
-# Optional: backend resource prefix. Set before creating resources; keep stable afterward.
-# name        = "feedback-evals-aryan"
-# image_tag   = "initial"
+# Optional: update with a new unique tag before each backend release.
+# image_tag = "initial"
 
 # Set secrets through TF_VAR_google_client_secret and TF_VAR_baseten_api_key.
 # Provider tokens use NEON_API_KEY and VERCEL_API_TOKEN.

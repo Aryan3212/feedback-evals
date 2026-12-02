@@ -42,12 +42,14 @@ From the repository root:
 
 ```sh
 cd deploy/terraform
+cp backend.hcl.example backend.hcl
 cp terraform.tfvars.example terraform.tfvars
 ```
 
-Edit the three values in `terraform.tfvars`: Google project ID, Vercel team ID,
-and your Google OAuth web client ID. The optional `name` controls the backend
-resource prefix and must stay unchanged after resources exist. The frontend
+Set `bucket` in `backend.hcl` to your S3 state bucket name. Edit the four
+required values in `terraform.tfvars`: Google project ID, Vercel team ID,
+your Google OAuth web client ID, and `name` (the backend resource prefix,
+which must stay unchanged after resources exist). The frontend
 project name is `local.frontend_name` in `main.tf`, currently `feedback-tbt`.
 Defaults place Google, Neon, and Vercel compute
 in Singapore. Set a different Google/Neon region before the first deployment
@@ -82,7 +84,7 @@ repository must exist before the API can be deployed. Bootstrap only that
 repository and its API dependencies on the first run:
 
 ```sh
-terraform init
+terraform init -backend-config=backend.hcl
 terraform fmt -check
 terraform validate
 terraform plan -target=google_artifact_registry_repository.backend -out=bootstrap.tfplan
@@ -172,8 +174,9 @@ bucket. S3 locking uses `production.tfstate.tflock`; no DynamoDB table is needed
 Terraform state and saved plans can contain the database password, Baseten key,
 and Google client secret even when values are marked sensitive. Anyone with
 state access can read them. Provider tokens come from your local environment.
-Git ignores state, plans, `.terraform/`, and variable-value files. Commit the
-provider lock file and the example variable file.
+Git ignores state, plans, `.terraform/`, `backend.hcl`, and variable-value
+files. Commit the provider lock file and the example configuration files
+(`backend.hcl.example` and `terraform.tfvars.example`).
 
 The infrastructure has been applied in `<YOUR_GCP_PROJECT_ID>`; a full plan
 reports no changes. The API is deployed to Cloud Run (`https://<YOUR_CLOUD_RUN_SERVICE_URL>`) and the frontend at
